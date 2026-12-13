@@ -11,6 +11,8 @@ import {
   textoLimpoBanco,
   TOTAL_CONFERIR_FONTE_BANCO,
   TOTAL_FONTE_CONFIRMADA_BANCO,
+  TOTAL_FONTE_CONFERIDA_BANCO,
+  statusFonteBanco,
 } from "@/lib/banco-citacoes";
 import { CAMINHO_DADOS, validarBancoCitacoes } from "../scripts/sync-banco-citacoes.mjs";
 import { repertorioLocal } from "@/lib/local-ai";
@@ -28,11 +30,14 @@ test("a cópia sincronizada do Banco contém registros válidos com IDs únicos"
 test("o adaptador preserva os 18 eixos, as categorias e o status editorial do Banco", () => {
   assert.equal(bancoCitacoes.length, dados.length);
   assert.equal(EIXOS_BANCO.length, 18);
-  assert.equal(TOTAL_FONTE_CONFIRMADA_BANCO + TOTAL_CONFERIR_FONTE_BANCO, bancoCitacoes.length);
+  assert.equal(TOTAL_FONTE_CONFIRMADA_BANCO + TOTAL_FONTE_CONFERIDA_BANCO + TOTAL_CONFERIR_FONTE_BANCO, bancoCitacoes.length);
   assert.ok(bancoCitacoes.every((item) => item.id.startsWith("banco:")));
   assert.ok(bancoCitacoes.every((item) => item.tags.length > 0 && item.comoUsar.length > 0));
   assert.ok(bancoCitacoes.some((item) => item.tipo === "cientifico"));
   assert.ok(bancoCitacoes.some((item) => item.tipo === "literario"));
+  const sociologicas = buscarCitacoesBanco({ tipo: "#tipo-sociologica" });
+  assert.ok(sociologicas.length > 0);
+  assert.ok(sociologicas.every((item) => item.tipo === "sociologico"));
 });
 
 test("busca do Banco ignora acentos e procura também em metadados pedagógicos", () => {
@@ -53,7 +58,8 @@ test("busca do Banco ignora acentos e procura também em metadados pedagógicos"
 
 test("filtros por eixo, tipo, uso e verificação podem ser combinados", () => {
   const educacao = buscarCitacoesBanco({ eixo: "Educação" });
-  assert.equal(educacao.length, 15);
+  assert.ok(educacao.length > 0);
+  assert.equal(educacao.length, bancoCitacoes.filter((item) => item.eixo === "Educação").length);
   assert.ok(educacao.every((item) => item.eixo === "Educação"));
 
   const combinadas = buscarCitacoesBanco({
@@ -113,6 +119,21 @@ test("o motor local recomenda o tipo científico do Banco sem misturar outros ti
   assert.ok(sugestoes.length > 0);
   assert.ok(sugestoes.every((item) => !item.fonte.includes("fonte oficial")));
   assert.ok(sugestoes.some((item) => item.comoUsar.includes("Banco marca") || item.comoUsar.includes("Banco recomenda")));
+});
+
+test("fontes conferidas mantêm status próprio, sem aceitar status desconhecidos", () => {
+  const conferidas = buscarCitacoesBanco({ verificacao: "#fonte-conferida" });
+  assert.ok(conferidas.length > 0);
+  assert.equal(conferidas.length, TOTAL_FONTE_CONFERIDA_BANCO);
+  assert.ok(conferidas.every((item) => statusFonteBanco(item) === "conferida"));
+
+  const base = dados[0];
+  const registro = (verificacao: string) => ({
+    ...base, verificacao, tags: [...base.tags.filter((tag: string) => tag !== base.verificacao), verificacao],
+  });
+  assert.equal(validarBancoCitacoes([registro("#verificar-fonte")]).validos, 1);
+  const resultado = validarBancoCitacoes([registro("#desconhecido")]);
+  assert.ok(resultado.erros.some((erro) => erro.includes("status de verificação desconhecido")));
 });
 
 test("validador rejeita IDs duplicados, tipos ausentes e status inconsistentes", () => {

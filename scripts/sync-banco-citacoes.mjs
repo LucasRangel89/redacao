@@ -19,9 +19,10 @@ export const CAMINHO_DADOS = resolve(ROOT, "src/data/banco-citacoes.json");
 export const URL_API_BANCO =
   "https://api.github.com/repos/LucasRangel89/citacoes/contents/citacoes.json?ref=main";
 
-const VERIFICACOES = new Set(["#fonte-confirmada", "#verificar-fonte"]);
+const VERIFICACOES = new Set(["#fonte-confirmada", "#fonte-conferida", "#verificar-fonte"]);
 const TIPOS = new Set([
   "#tipo-filosofica",
+  "#tipo-sociologica",
   "#tipo-cientifica",
   "#tipo-juridica",
   "#tipo-literaria",

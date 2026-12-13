@@ -44,7 +44,7 @@ export interface Citacao {
   conceitoChave?: string;
   temaPrincipal?: string;
   comoUsar?: string;
-  verificacao?: "#fonte-confirmada" | "#verificar-fonte";
+  verificacao?: "#fonte-confirmada" | "#fonte-conferida" | "#verificar-fonte";
   tags?: string[];
   autorInfo?: string;
   autorArtigo?: string;

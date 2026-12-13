@@ -12,6 +12,7 @@ export const URL_REPOSITORIO_BANCO = "https://github.com/LucasRangel89/citacoes"
 
 export const TAGS_TIPO_BANCO = [
   { tag: "#tipo-filosofica", value: "filosofico", label: "Filosófica" },
+  { tag: "#tipo-sociologica", value: "sociologico", label: "Sociológica" },
   { tag: "#tipo-cientifica", value: "cientifico", label: "Científica" },
   { tag: "#tipo-juridica", value: "legal", label: "Jurídica" },
   { tag: "#tipo-literaria", value: "literario", label: "Literária" },
@@ -56,7 +57,7 @@ export interface RegistroBancoCitacao {
   tags: string[];
   tema_principal?: string;
   como_usar: string;
-  verificacao: "#fonte-confirmada" | "#verificar-fonte";
+  verificacao: NonNullable<Citacao["verificacao"]>;
   autor_info?: string;
   autor_artigo?: string;
   autor_tipo?: "pessoa" | "norma" | "instituicao";
@@ -69,7 +70,7 @@ export type CitacaoBanco = Citacao & {
   conceitoChave: string;
   temaPrincipal: string;
   comoUsar: string;
-  verificacao: "#fonte-confirmada" | "#verificar-fonte";
+  verificacao: NonNullable<Citacao["verificacao"]>;
   tags: string[];
   autorInfo: string;
   autorArtigo: string;
@@ -116,9 +117,18 @@ export const EIXOS_BANCO = Array.from(new Set(bancoCitacoes.map((item) => item.e
 export const TOTAL_FONTE_CONFIRMADA_BANCO = bancoCitacoes.filter(
   (item) => item.verificacao === "#fonte-confirmada"
 ).length;
+export const TOTAL_FONTE_CONFERIDA_BANCO = bancoCitacoes.filter(
+  (item) => item.verificacao === "#fonte-conferida"
+).length;
 export const TOTAL_CONFERIR_FONTE_BANCO = bancoCitacoes.filter(
   (item) => item.verificacao === "#verificar-fonte"
 ).length;
+
+export function statusFonteBanco(citacao: Citacao) {
+  if (citacao.verificacao === "#fonte-confirmada") return "confirmada";
+  if (citacao.verificacao === "#fonte-conferida") return "conferida";
+  return null;
+}
 
 export interface FiltrosBancoCitacoes {
   consulta?: string;
