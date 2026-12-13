@@ -54,7 +54,7 @@ No modo estático **todas as ferramentas continuam funcionando** — temas, arqu
 Cinco seções acessíveis pelo cabeçalho (ou `Alt+1` … `Alt+5`): **Início**, **Estúdio**, **Biblioteca**, **Guia ENEM** e **Progresso**. O stepper de 3 etapas permanece dentro do Estúdio — você pode sair para consultar um repertório e voltar sem perder o rascunho.
 
 - **Início** — visão geral, estado do ambiente (IA online / modo local), atalhos, retomada do rascunho e progresso do checklist.
-- **Biblioteca** — **9 dossiês temáticos, 22 redações modelo, 59 citações locais, 255 citações do Banco de Citações e 20 repertórios verificados com links de fonte**. O Banco integrado pode ser pesquisado por eixo, tipo, uso e status; cada item mostra orientação de uso e pode ser favoritado, inserido no plano ou no rascunho. Paráfrases e alusões são rotuladas e não recebem aspas no modelo de inserção.
+- **Biblioteca** — **9 dossiês temáticos, 22 redações modelo, 59 citações locais, 295 citações do Banco de Citações e 20 repertórios verificados com links de fonte**. O Banco integrado pode ser pesquisado por eixo, tipo, uso e status; cada item mostra orientação de uso e pode ser favoritado, inserido no plano ou no rascunho. Paráfrases e alusões são rotuladas e não recebem aspas no modelo de inserção.
 - **Guia ENEM** — 5 competências, estrutura de cada bloco, fórmula da intervenção, conectivos clicáveis, checklist interativo persistente, plano de 7 dias e erros comuns.
 - **Progresso** — versões salvas localmente, métricas, gráfico de evolução (palavras × nota estimada), exportação `.txt` e exclusão.
 
@@ -159,9 +159,9 @@ Os dois arquivos enviados como referência foram versionados em [`docs/`](docs/)
 
 `scripts/parse-recursos.mjs` converte o markdown em dados estruturados (`src/data/recursos.json`): dossiês temáticos com enunciado ENEM, textos motivadores, redações modelo anotadas por função e citações classificadas por tipo de repertório. **Edite o markdown e rode `npm run recursos`** — o workflow de Pages faz isso automaticamente.
 
-O catálogo separado [Banco de Citações](https://lucasrangel89.github.io/citacoes/) é a fonte de verdade para as 255 citações integradas. `scripts/sync-banco-citacoes.mjs` busca o `citacoes.json` público do repositório `LucasRangel89/citacoes` e valida seu esquema. O deploy do Redação sincroniza esse arquivo antes de publicar; um agendamento diário verifica novas citações. A cópia versionada em `src/data/banco-citacoes.json` permite desenvolver e testar sem rede. Para atualizá-la manualmente, rode `npm run sincronizar:banco`.
+O catálogo separado [Banco de Citações](https://lucasrangel89.github.io/citacoes/) é a fonte de verdade para as 295 citações integradas. `scripts/sync-banco-citacoes.mjs` busca o `citacoes.json` público do repositório `LucasRangel89/citacoes` e valida seu esquema. O deploy do Redação sincroniza esse arquivo antes de publicar; um agendamento diário verifica novas citações. A cópia versionada em `src/data/banco-citacoes.json` permite desenvolver e testar sem rede. Para atualizá-la manualmente, rode `npm run sincronizar:banco`.
 
-> O status **“fonte confirmada” do Banco** é mantido separado dos
+> Os status **“fonte confirmada” e “fonte conferida” do Banco** são distintos da curadoria de
 > [`src/data/repertorios-verificados.json`](src/data/repertorios-verificados.json),
 > que contém 20 itens curados com autor, fonte, ano e link institucional. O Banco
 > também marca itens que ainda pedem conferência; confira a fonte original antes
@@ -213,7 +213,7 @@ scripts/
 ├── validar-repertorios.mjs        # Integridade das fontes verificadas
 └── build-pages.mjs                # Export estático seguro (move/restaura /api)
 tests/
-├── banco-citacoes.test.ts        # 10 testes (sincronismo, busca, filtros e formatação)
+├── banco-citacoes.test.ts        # 11 testes (sincronismo, busca, filtros e formatação)
 ├── repertorios.test.ts            # 9 testes (fontes, filtros, priorização)
 ├── backup.test.ts                 # 8 testes (ida e volta, mesclagem, saneamento)
 └── analise-texto.test.ts          # 15 testes (26 regras, falsos positivos, modos)
@@ -228,7 +228,7 @@ tests/
 - Camada de IA **apenas no backend**; nenhuma chave vaza para o cliente.
 - `output: "export"` remove `headers()` (não suportado) — em produção Node os security headers permanecem.
 - TypeScript estrito (`noUncheckedIndexedAccess`), ESLint 9, `reactStrictMode`.
-- 42 testes (`node --test`) cobrindo integração e busca do Banco, repertórios verificados,
+- 43 testes (`node --test`) cobrindo integração e busca do Banco, repertórios verificados,
   backup/restauração e as 26 regras do diagnóstico local (incluindo bateria de falsos
   positivos); validadores de integridade rodam no CI.
 - `beforeunload` para prevenir perda acidental; dados salvos apenas em
@@ -260,7 +260,7 @@ tests/
 - [x] **Diagnóstico local mais profundo** (P1.2) — 26 regras de concordância,
   crase, regência, pontuação, oralidade, repetição e análise de repertório, com
   15 testes e catálogo visível no Guia; funciona 100% offline.
-- [x] **Banco de Citações conectado** — 255 itens sincronizados diariamente,
+- [x] **Banco de Citações conectado** — 295 itens sincronizados diariamente,
   filtros por eixo/tipo/uso/verificação e inserção formatada no plano ou rascunho.
 
 **Próximos passos sugeridos (por impacto)**

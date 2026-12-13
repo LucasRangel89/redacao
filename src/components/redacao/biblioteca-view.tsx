@@ -68,6 +68,8 @@ import {
   TOTAL_CITACOES_BANCO,
   TOTAL_CONFERIR_FONTE_BANCO,
   TOTAL_FONTE_CONFIRMADA_BANCO,
+  TOTAL_FONTE_CONFERIDA_BANCO,
+  statusFonteBanco,
   URL_BANCO_CITACOES,
   URL_REPOSITORIO_BANCO,
   type CitacaoBanco,
@@ -216,8 +218,8 @@ export function BibliotecaView() {
     toast.success("Citação adicionada ao rascunho.", {
       description: ehVerificado
         ? `Fonte verificada: ${c.fonte}`
-        : citacaoBanco?.verificacao === "#fonte-confirmada"
-          ? "O Banco marca esta fonte como confirmada. Confira a referência original e analise a citação no seu argumento."
+        : citacaoBanco && statusFonteBanco(citacaoBanco)
+          ? `O Banco marca esta fonte como ${statusFonteBanco(citacaoBanco)}. Confira a referência original e analise a citação no seu argumento.`
           : citacaoBanco
             ? "O Banco recomenda conferir esta fonte antes de usar. Acrescente também sua análise ao repertório."
             : "Adapte ao seu argumento, acrescente uma frase de análise e confira a atribuição.",
@@ -242,8 +244,8 @@ export function BibliotecaView() {
     toast.success("Repertório inserido no argumento 1.", {
       description: c.id.startsWith("verif:")
         ? `Fonte verificada: ${c.fonte}`
-        : citacaoBanco?.verificacao === "#fonte-confirmada"
-          ? "O Banco marca esta fonte como confirmada. Relacione-a ao tópico frasal com suas próprias palavras."
+        : citacaoBanco && statusFonteBanco(citacaoBanco)
+          ? `O Banco marca esta fonte como ${statusFonteBanco(citacaoBanco)}. Relacione-a ao tópico frasal com suas próprias palavras.`
           : citacaoBanco
             ? "O Banco recomenda conferir esta fonte. Relacione-a ao tópico frasal com suas próprias palavras."
             : "Explique com suas palavras como ele comprova o tópico frasal.",
@@ -424,6 +426,7 @@ export function BibliotecaView() {
                 <SelectContent>
                   <SelectItem value="todos">Todos os status de fonte</SelectItem>
                   <SelectItem value="#fonte-confirmada">Banco marca como confirmada</SelectItem>
+                  <SelectItem value="#fonte-conferida">Banco marca como conferida</SelectItem>
                   <SelectItem value="#verificar-fonte">Precisa conferir</SelectItem>
                 </SelectContent>
               </Select>
@@ -623,7 +626,7 @@ export function BibliotecaView() {
               </p>
               <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
                 Este acervo é sincronizado do projeto Banco de Citações. Nele, {TOTAL_FONTE_CONFIRMADA_BANCO} itens estão
-                marcados como fonte confirmada e {TOTAL_CONFERIR_FONTE_BANCO} pedem conferência. Essa marcação é do Banco
+                marcados como fonte confirmada, {TOTAL_FONTE_CONFERIDA_BANCO} como fonte conferida e {TOTAL_CONFERIR_FONTE_BANCO} pedem conferência. Essa marcação é do Banco
                 e não substitui a aba “Verificados”, cujos repertórios têm link de fonte curado neste projeto.
               </p>
             </div>
@@ -912,7 +915,7 @@ function BancoCitacaoCard({
   const argumento = citacao.tags.find((tag) => tag.startsWith("#arg-"));
   const tom = citacao.tags.find((tag) => tag.startsWith("#tom-"));
   const natureza = naturezaCitacaoBanco(citacao);
-  const fonteIndicadaComoConfirmada = citacao.verificacao === "#fonte-confirmada";
+  const statusFonte = statusFonteBanco(citacao);
   const fonte = [citacao.fonte, citacao.ano, citacao.pagina].filter(Boolean).join(", ");
 
   return (
@@ -926,12 +929,12 @@ function BancoCitacaoCard({
               variant="outline"
               className={cn(
                 "text-[10px]",
-                fonteIndicadaComoConfirmada
+                statusFonte
                   ? "border-sky-500/30 bg-sky-500/10 text-sky-200"
                   : "border-amber-500/30 bg-amber-500/10 text-amber-200"
               )}
             >
-              {fonteIndicadaComoConfirmada ? "Banco: fonte confirmada" : "Conferir fonte"}
+              {statusFonte ? `Banco: fonte ${statusFonte}` : "Conferir fonte"}
             </Badge>
             {natureza !== "citacao" && (
               <Badge variant="outline" className="text-[10px]">
@@ -971,12 +974,12 @@ function BancoCitacaoCard({
         )}
         <p className={cn(
           "rounded border px-2 py-1 text-[10px] leading-relaxed",
-          fonteIndicadaComoConfirmada
+          statusFonte
             ? "border-sky-500/20 bg-sky-500/5 text-sky-100/80"
             : "border-amber-500/20 bg-amber-500/5 text-amber-200/90"
         )}>
-          {fonteIndicadaComoConfirmada
-            ? "O Banco marca esta fonte como confirmada. A marca não substitui a conferência da obra ou da página original."
+          {statusFonte
+            ? `O Banco marca esta fonte como ${statusFonte}. A marca não substitui a conferência da obra ou da página original.`
             : "O Banco recomenda conferir a atribuição antes de usar. Este item não é uma citação verificada pelo Redação."}
         </p>
         <div className="flex flex-wrap gap-1">

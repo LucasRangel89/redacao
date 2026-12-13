@@ -21,6 +21,7 @@ import {
   bancoCitacoes,
   formatarCitacaoParaRedacao,
   naturezaCitacaoBanco,
+  statusFonteBanco,
   textoLimpoBanco,
   type CitacaoBanco,
 } from "@/lib/banco-citacoes";
@@ -102,7 +103,7 @@ function citacoesRelevantes(tema: string, quantidade = 2): Citacao[] {
       );
       const correspondencias = palavras.reduce((acc, p) => acc + (texto.includes(p) ? 1 : 0), 0);
       const status =
-        c.verificacao === "#fonte-confirmada" ? 2 : c.verificacao === "#verificar-fonte" ? -1 : 0;
+        statusFonteBanco(c) ? 2 : c.verificacao === "#verificar-fonte" ? -1 : 0;
       return correspondencias + status;
     };
     return score(b) - score(a);
@@ -168,7 +169,7 @@ export function repertorioLocal(tema: string, tipo: string): RepertorioSugestao[
       palavras.reduce((acc, p) => acc + (texto.includes(p) ? 2 : 0), 0) +
       (c.tipo === tipo ? 4 : 0) +
       (proximo && c.temaId === proximo.id ? 3 : 0) +
-      (c.verificacao === "#fonte-confirmada" ? 2 : 0) -
+      (statusFonteBanco(c) ? 2 : 0) -
       (c.verificacao === "#verificar-fonte" ? 1 : 0)
     );
   };
@@ -202,8 +203,8 @@ export function repertorioLocal(tema: string, tipo: string): RepertorioSugestao[
       const referenciaBanco = citacaoBanco
         ? ` · ${c.fonte}${c.ano ? `, ${c.ano}` : ""}`
         : "";
-      const avisoFonte = c.verificacao === "#fonte-confirmada"
-        ? "O Banco marca esta fonte como confirmada; confira a referência original antes de citar."
+      const avisoFonte = statusFonteBanco(c)
+        ? `O Banco marca esta fonte como ${statusFonteBanco(c)}; confira a referência original antes de citar.`
         : c.verificacao === "#verificar-fonte"
           ? "O Banco recomenda conferir esta fonte antes de usar."
           : "Confira a atribuição antes de usar.";
@@ -320,7 +321,7 @@ export function buscaLocal(query: string): BuscaResultado {
         );
       }).sort((a, b) => {
         const peso = (citacao: Citacao) =>
-          citacao.verificacao === "#fonte-confirmada"
+          statusFonteBanco(citacao)
             ? 1
             : citacao.verificacao === "#verificar-fonte"
               ? -1
@@ -349,7 +350,7 @@ export function buscaLocal(query: string): BuscaResultado {
       ...citacoes.slice(0, 6).map((c) => ({
         dado: `${c.origem === "banco" && c.verificacao === "#verificar-fonte" ? "[Conferir fonte] " : ""}${textoCitacaoLocal(c)} — ${c.autor}`,
         fonte: c.origem === "banco"
-          ? `Banco de Citações · ${c.verificacao === "#fonte-confirmada" ? "marcada como confirmada pelo Banco" : "conferir fonte"} · ${c.fonte}`
+          ? `Banco de Citações · ${statusFonteBanco(c) ? `marcada como ${statusFonteBanco(c)} pelo Banco` : "conferir fonte"} · ${c.fonte}`
           : `Acervo local · ${c.tipo}`,
       })),
     ].slice(0, 8),
@@ -365,7 +366,7 @@ export function buscaLocal(query: string): BuscaResultado {
       ...citacoes.slice(0, 4).map((c) =>
         fonteLocal(
           `${c.origem === "banco" ? "Banco de Citações · " : ""}${c.autor}`,
-          `${c.origem === "banco" ? (c.verificacao === "#fonte-confirmada" ? "Fonte marcada como confirmada pelo Banco" : "Conferir fonte") : "Citação do acervo"} · ${textoCitacaoLocal(c).slice(0, 140)}`
+          `${c.origem === "banco" ? (statusFonteBanco(c) ? `Fonte marcada como ${statusFonteBanco(c)} pelo Banco` : "Conferir fonte") : "Citação do acervo"} · ${textoCitacaoLocal(c).slice(0, 140)}`
         )
       ),
     ],
