@@ -1,13 +1,7 @@
 name: Publicar no GitHub Pages
 
 on:
-  push:
-    # O ambiente github-pages normalmente só permite deploy a partir da main.
-    # Branches de trabalho são validadas pelo workflow ci.yml (sem deploy).
-    branches: [main]
-  # Reconsulta o Banco diariamente, sem exigir alterações neste repositório.
-  schedule:
-    - cron: "23 6 * * *"
+  # Publicação somente quando iniciada explicitamente pelo usuário.
   workflow_dispatch:
 
 permissions:
